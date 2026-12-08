@@ -1,0 +1,36 @@
+name: Build Windows installer
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: false
+      - run: python installer/build.py
+      - name: Test installer helpers on Windows
+        working-directory: installer
+        shell: pwsh
+        run: |
+          $wheelDir = Join-Path $env:RUNNER_TEMP 'dfd-pip-wheel'
+          python -m pip download --only-binary=:all: --no-deps pip==25.1.1 -d $wheelDir
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:DFD_TEST_PIP_WHEEL = Join-Path $wheelDir 'pip-25.1.1-py3-none-any.whl'
+          if ((Get-FileHash $env:DFD_TEST_PIP_WHEEL -Algorithm SHA256).Hash.ToLowerInvariant() -ne '2913a38a2abf4ea6b64ab507bd9e967f3b53dc1ede74b01b0931e1ce548751af') { throw 'Unexpected pip wheel hash' }
+          go test ./... -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DeepfakeDAD-Windows-Setup
+          path: dist/DeepfakeDAD-Setup-*.exe
+          if-no-files-found: error

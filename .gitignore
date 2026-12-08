@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.pth
+*.pt
+*.part
+build/
+dist/
+results/
+.DS_Store
+installer/payload.zip
+installer/*.exe

@@ -1,0 +1,21 @@
+{
+  "hcsi": {
+    "name": "HCSI-Net",
+    "adapter": "deepfakedad.adapters.hcsi:HCSIAdapter",
+    "repository": "markobrodaric/HCSI-Net",
+    "source_ref": "main",
+    "release": "v0.1.0",
+    "weight_file": "HCSI_pretrained.pth",
+    "score_kind": "logit_fake",
+    "image_size": 224,
+    "description": "Official IWBF 2026 detector. Downloads source and pretrained weights on first use."
+  },
+  "demo": {
+    "name": "Simulation (no AI)",
+    "adapter": "deepfakedad.adapters.demo:DemoAdapter",
+    "score_kind": "simulated_logit",
+    "image_size": 224,
+    "description": "UI test only: Haar face detection and deterministic synthetic scores. Not a deepfake detector.",
+    "internal_only": true
+  }
+}

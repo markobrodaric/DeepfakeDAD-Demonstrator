@@ -1,0 +1,5 @@
+-r requirements-base.txt
+# PyTorch and torchvision are installed separately for CPU/CUDA compatibility.
+timm==1.0.15
+albumentations==1.3.1
+# retinaface-pytorch==0.0.8 is installed with --no-deps to avoid legacy torch constraints.
