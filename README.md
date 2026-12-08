@@ -42,7 +42,7 @@ The application is intended for research demonstration and educational use. It s
 | --- | --- | --- |
 | [HCSI-Net](https://github.com/markobrodaric/HCSI-Net) | Two-stream CNN–Transformer detector using hierarchical cross-stream interaction | [IWBF 2026](https://doi.org/10.1109/IWBF68042.2026.11558171) |
 
-The model code and pretrained weights are downloaded on demand and cached locally. Model revision and weight integrity information are configured in [`models.json`](models.json).
+The model code and pretrained weights are downloaded on demand and cached locally. The HCSI-Net source is pinned to [commit `85944b3`](https://github.com/markobrodaric/HCSI-Net/tree/85944b39ee2e509f5b8d10b03eb95a82e9c17752); pretrained weights are taken from release `v0.1.0` and checked against the SHA-256 digest in [`models.json`](models.json).
 
 ## Research project and funding
 
@@ -77,4 +77,4 @@ If you use HCSI-Net in your research, please cite:
 
 ## License
 
-The demonstrator's own source-code license is subject to final institutional approval before public release. Third-party software, model assets and sample media retain their respective license terms. See [HCSI-Net](https://github.com/markobrodaric/HCSI-Net) and [sample media information](samples/README.md).
+The demonstrator's own source code is licensed under the [MIT License](LICENSE). Third-party software, model assets and sample media retain their respective license terms. See [HCSI-Net](https://github.com/markobrodaric/HCSI-Net) and [sample media information](samples/README.md).

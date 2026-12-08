@@ -13,7 +13,7 @@ VERSION = (ROOT / "deepfakedad" / "__init__.py").read_text().split('"')[-2]
 # Include only what the app needs. The sample/default.mp4 is automatically included
 # if supplied by the project maintainer, while personal settings remain external.
 with zipfile.ZipFile(INSTALLER / "payload.zip", "w", zipfile.ZIP_DEFLATED) as z:
-    files = [ROOT / x for x in ("main.py", "models.json", "requirements-base.txt", "requirements-hcsi.txt", "LICENSE-DRAFT.txt")]
+    files = [ROOT / x for x in ("main.py", "models.json", "requirements-base.txt", "requirements-hcsi.txt", "LICENSE")]
     files += list((ROOT / "deepfakedad").rglob("*.py"))
     files += [p for p in (ROOT / "samples").rglob("*") if p.is_file()]
     for p in sorted(files):

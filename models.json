@@ -3,12 +3,13 @@
     "name": "HCSI-Net",
     "adapter": "deepfakedad.adapters.hcsi:HCSIAdapter",
     "repository": "markobrodaric/HCSI-Net",
-    "source_ref": "main",
+    "source_ref": "85944b39ee2e509f5b8d10b03eb95a82e9c17752",
     "release": "v0.1.0",
     "weight_file": "HCSI_pretrained.pth",
     "score_kind": "logit_fake",
     "image_size": 224,
-    "description": "Official IWBF 2026 detector. Downloads source and pretrained weights on first use."
+    "description": "Official IWBF 2026 detector. Downloads source and pretrained weights on first use.",
+    "weight_sha256": "0bbe5a016d1e72342264770121acb72bee016f5bb8e849bfd57ed704b837453d"
   },
   "demo": {
     "name": "Simulation (no AI)",

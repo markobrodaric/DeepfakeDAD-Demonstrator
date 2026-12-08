@@ -35,7 +35,7 @@ class CoreTests(unittest.TestCase):
                 bundled.touch()
                 self.assertEqual(settings.default_video(),bundled)
                 settings.save_default_video(own)
-                self.assertEqual(settings.default_video().resolve(), own.resolve())
+                self.assertEqual(settings.default_video().resolve(),own.resolve())
                 own.unlink()
                 self.assertEqual(settings.default_video(),bundled)
                 settings.save_default_video(None)

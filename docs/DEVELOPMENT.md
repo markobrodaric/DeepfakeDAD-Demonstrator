@@ -53,9 +53,9 @@ Frames without valid faces do not enter the average. A video with no valid face 
 HCSI-Net repository: <https://github.com/markobrodaric/HCSI-Net>.
 
 - Checkpoint release: `v0.1.0`, asset `HCSI_pretrained.pth`.
-- Source: the `source_ref` field in `models.json` initially points to `main`. At first use, the application resolves this ref to an exact commit SHA, downloads that archive, and retains the SHA in its local manifest. The same locally cached revision is reused. Before public release, set `source_ref` to the full SHA that passed testing on your machines; this is important because upstream changes may break compatibility.
+- Source: `models.json` pins HCSI-Net to commit `85944b39ee2e509f5b8d10b03eb95a82e9c17752` (the revision recorded by the maintainer after a successful Windows test). New downloads use that exact commit; cached revisions must match it.
 - HCSI checkpoints are loaded with `torch.load(..., weights_only=True)` and `strict=True`. Training scripts and upstream `main.py` are never run. The downloaded upstream model modules are nevertheless executable Python code; only the project's explicitly registered and trusted repository should be used.
-- SHA-256 of the checkpoint is computed and checked on subsequent loads to detect local corruption. This is not a publisher-provided integrity guarantee. For release builds, after validating the official checkpoint, add `"weight_sha256": "<64 hex digits>"` to the HCSI entry in `models.json` to enforce it on downloads as well.
+- Checkpoint integrity: the configured SHA-256 is `0bbe5a016d1e72342264770121acb72bee016f5bb8e849bfd57ed704b837453d`, recorded in the maintainer's tested local manifest (434,620,262 bytes). The download and subsequent loading of cached weights both verify this digest. A different checkpoint is rejected.
 - The first setup also downloads third-party Python packages from PyPI/PyTorch. RetinaFace fetches its own pretrained weights through PyTorch's model cache.
 
 Windows cache location: `%LOCALAPPDATA%\DeepfakeDAD\models\hcsi\` (model `source/`, weights and `manifest.json`), plus `%LOCALAPPDATA%\DeepfakeDAD\torch\` for RetinaFace. To force a fresh HCSI download, close the app and delete only the `models\hcsi` folder. Alternatively set the environment variable `DEEPFAKEDAD_HOME` before starting to redirect the entire cache and results directory.

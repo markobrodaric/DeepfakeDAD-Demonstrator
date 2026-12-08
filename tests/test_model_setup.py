@@ -1,4 +1,6 @@
 import json
+import hashlib
+import zipfile
 import tempfile
 import unittest
 from pathlib import Path
@@ -14,8 +16,9 @@ class ModelSetupTests(unittest.TestCase):
         self.assertTrue(settings.REGISTRY['demo']['internal_only'])
 
     def test_model_cache_status_and_verified_reuse(self):
-        with tempfile.TemporaryDirectory() as d, patch.object(model_manager, 'MODELS', Path(d)), patch.object(model_manager, 'request') as request:
-            cfg = settings.REGISTRY['hcsi']
+        # Use a fixture-specific pinned revision and digest, not production weights.
+        cfg = dict(settings.REGISTRY['hcsi'], source_ref='a'*40, weight_sha256=hashlib.sha256(b'weights').hexdigest())
+        with tempfile.TemporaryDirectory() as d, patch.object(model_manager, 'MODELS', Path(d)), patch.object(model_manager, 'request') as request, patch.dict(settings.REGISTRY, {'hcsi': cfg}):
             target = Path(d) / 'hcsi'
             source = target / 'source'
             architecture = source / 'models/architecture/HCSINet.py'
@@ -30,6 +33,12 @@ class ModelSetupTests(unittest.TestCase):
             with patch.object(model_manager, 'sha256', side_effect=AssertionError('UI should not hash weights')):
                 self.assertTrue(model_manager.model_downloaded('hcsi'))
             self.assertEqual(model_manager.ensure_hcsi(lambda _: None, lambda: False), (source, weights, meta))
+            # A cache with a different commit or a different digest is not ready.
+            manifest.write_text(json.dumps(dict(meta, commit='b'*40)))
+            self.assertFalse(model_manager.model_downloaded('hcsi'))
+            manifest.write_text(json.dumps(dict(meta, weight_sha256='0'*64)))
+            self.assertFalse(model_manager.model_downloaded('hcsi'))
+            manifest.write_text(json.dumps(meta))
             weights.write_bytes(b'')
             self.assertFalse(model_manager.model_downloaded('hcsi'))
             weights.write_bytes(b'weights')
@@ -37,6 +46,45 @@ class ModelSetupTests(unittest.TestCase):
             self.assertFalse(model_manager.model_downloaded('hcsi'))
             manifest.write_text('[]')
             self.assertFalse(model_manager.model_downloaded('hcsi'))
+            request.assert_not_called()
+
+    def test_registry_pins_model_revision_and_weights(self):
+        cfg = settings.REGISTRY['hcsi']
+        self.assertRegex(cfg['source_ref'], r'^[0-9a-f]{40}$')
+        self.assertRegex(cfg['weight_sha256'], r'^[0-9a-f]{64}$')
+
+    def test_pinned_download_and_wrong_weight_digest(self):
+        cfg = dict(settings.REGISTRY['hcsi'], source_ref='a'*40,
+                   weight_sha256=hashlib.sha256(b'expected weights').hexdigest())
+        source_url = f"https://codeload.github.com/{cfg['repository']}/zip/{cfg['source_ref']}"
+        weights_url = f"https://github.com/{cfg['repository']}/releases/download/{cfg['release']}/{cfg['weight_file']}"
+        content = b'wrong weights'
+        urls = []
+
+        def fake_download(url, dest, *args):
+            urls.append(url)
+            if url == source_url:
+                with zipfile.ZipFile(dest, 'w') as archive:
+                    archive.writestr('repo/models/architecture/HCSINet.py', '# model')
+            elif url == weights_url:
+                dest.write_bytes(content)
+            else:
+                self.fail(f'Unexpected URL: {url}')
+
+        with tempfile.TemporaryDirectory() as d, patch.object(model_manager, 'MODELS', Path(d)), patch.dict(settings.REGISTRY, {'hcsi': cfg}), patch.object(model_manager, 'download', side_effect=fake_download), patch.object(model_manager, 'request') as request:
+            with self.assertRaisesRegex(RuntimeError, 'SHA-256'):
+                model_manager.ensure_hcsi(lambda _: None, lambda: False)
+            self.assertFalse(model_manager.model_downloaded('hcsi'))
+            self.assertEqual(urls, [source_url, weights_url])
+            content = b'expected weights'
+            urls.clear()
+            source, weights, manifest = model_manager.ensure_hcsi(lambda _: None, lambda: False)
+            self.assertEqual(urls, [source_url, weights_url])
+            self.assertEqual(manifest['commit'], cfg['source_ref'])
+            self.assertEqual(manifest['weight_sha256'], cfg['weight_sha256'])
+            self.assertTrue(model_manager.model_downloaded('hcsi'))
+            self.assertEqual(model_manager.ensure_hcsi(lambda _: None, lambda: False), (source, weights, manifest))
+            self.assertEqual(urls, [source_url, weights_url])
             request.assert_not_called()
 
     def test_model_controls_first_use_cached_and_loaded(self):
